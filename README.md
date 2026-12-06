@@ -1,45 +1,90 @@
-# paysim-frontend
+# PaySim — Frontend de prueba
 
-Sitio de prueba estático para ejercitar el flujo de **PaySim** (pasarela de pagos simulada estilo PSE).
+Sitio HTML/CSS/JavaScript estático para probar una API PaySim (pasarela simulada estilo PSE). No procesa dinero real.
 
-## Qué hace
+## Funciones actuales
 
-1. **Crea un pago**: rellena el formulario con monto, moneda, datos del pagador y comercio. Llama a `POST /v1/payments` de tu API PaySim.
-2. **Configura callback**: desde la sección 3, configura la URL de callback de tu APIKey (usa `https://jzgapps.github.io/paysim-frontend/retorno.html` como URL de retorno).
-3. **Abre el flujo de pago**: te lleva al portal bancario simulado donde el pagador elige banco, entra con su cédula, valida el OTP por correo y descarga el recibo PDF.
-4. **Retorno de pago**: PaySim redirige a `retorno.html` con los datos del pago firmados (HMAC-SHA256).
-5. **Verifica el callback**: pega la URL de retorno que recibe tu comercio y comprueba la firma HMAC-SHA256 con tu `CALLBACK_SECRET`.
-6. **Consulta estado**: consulta una transacción por referencia con tu APIKey.
+1. Configura la URL de cualquier API PaySim y una APIKey de comercio.
+2. Crea pagos con monto, moneda, datos del pagador y comercio.
+3. Abre el flujo bancario en una pestaña nueva.
+4. Permite simular/verificar callbacks.
+5. Consulta el estado de una transacción.
+6. `retorno.html` muestra el resultado y tiene un botón para volver al inicio.
 
-## Cómo usarlo
+La URL de la API y la última APIKey del formulario se guardan en `localStorage` del navegador. No se guarda ningún `ADMIN_TOKEN` y este sitio no reemplaza el backend del comercio.
 
-1. Abre `index.html` directamente en el navegador, o publícalo en GitHub Pages.
-2. Configura la **URL de la API** y tu **X-API-Key** (consíguela en la consola de PaySim: `https://jzgapps.github.io/PaySim`).
-3. En la sección 3, configura el callback de tu APIKey con la URL: `https://jzgapps.github.io/paysim-frontend/retorno.html`
-4. Crea el pago y abre la URL de pago.
-5. Cuando el pagador termine, PaySim redirigirá a `retorno.html` mostrando toda la información del pago.
+## Usarlo con la API PaySim
 
-## Despliegue en GitHub Pages
+1. Publica o abre `index.html`.
+2. Escribe la URL, por ejemplo `https://paysim-rbem.onrender.com`.
+3. Escribe una APIKey creada en la consola: `https://jzgapps.github.io/PaySim`.
+4. Completa la sección **Datos del pago** y pulsa **Crear pago**.
+5. Pulsa **Abrir flujo de pago en nueva pestaña**.
+6. En el portal bancario elige uno de los cinco bancos, usa el documento como usuario y clave y completa el OTP. Con SMTP vacío, el OTP aparece en pantalla en modo demo.
+
+Para el callback, configura la APIKey en la consola con:
+
+```text
+https://jzgapps.github.io/paysim-frontend/retorno.html
+```
+
+La API debe tener `CONSOLE_URL` apuntando a la consola de administración y permitir CORS para el origen donde publiques este frontend.
+
+## Publicar una copia
+
+El proyecto no necesita build ni dependencias:
 
 ```bash
-git init
+git clone https://github.com/jzgapps/paysim-frontend.git
+cd paysim-frontend
+git remote set-url origin https://github.com/TU_ORG/TU_REPO.git
 git add .
-git commit -m "init paysim-frontend"
-git branch -M main
-git remote add origin https://github.com/jzgapps/paysim-frontend.git
+git commit -m "publicar frontend de prueba"
 git push -u origin main
 ```
 
-Luego activa Pages en la configuración del repositorio (rama `main`, carpeta `/`).
+En GitHub activa **Settings > Pages > Deploy from a branch > main > /(root)**. También puedes publicar la carpeta en Cloudflare Pages, Netlify, Vercel u otro hosting estático.
 
-## Requeridos de la API
+## Integrar desde cualquier cliente
 
-La API PaySim debe estar corriendo y accesible desde este sitio (CORS ya configurado como `very_permissive` en el backend).
+El backend del comercio debe crear el pago; no expongas secretos del servidor en el navegador:
+
+```javascript
+const response = await fetch(`${API}/v1/payments`, {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'X-API-Key': API_KEY
+  },
+  body: JSON.stringify({
+    amount: 100000,
+    currency: 'COP',
+    customer: {
+      doc_number: '1010101010',
+      name: 'Persona Demo',
+      email: 'demo@example.com'
+    }
+  })
+});
+
+const { payment_url } = await response.json();
+window.location.href = payment_url;
+```
+
+Después del retorno, el backend debe verificar la firma HMAC con `CALLBACK_SECRET` y consultar `GET /v1/payments/{reference}` desde servidor antes de entregar el pedido.
+
+## Endpoints usados
 
 - `POST /v1/payments`
 - `GET /v1/payments/{reference}`
-- `CONSOLE_URL` apuntando a tu consola para el login de Google
+- `GET /pago/{reference}` — flujo visual
+- Callback configurado en la APIKey
+
+Consulta la documentación completa en el repositorio PaySim: `docs/FRONTEND-PRUEBA.md`.
 
 ## Seguridad
 
-Este sitio no almacena claves. Todo vive en memoria del navegador. No uses APIKeys reales de producción en este entorno de prueba.
+- Usa APIKeys de prueba en este sitio.
+- No pongas `ADMIN_TOKEN`, `CALLBACK_SECRET` ni credenciales SMTP en JavaScript público.
+- Usa HTTPS para la API y el callback.
+- No confíes solamente en parámetros enviados por el navegador.
