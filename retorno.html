@@ -50,7 +50,7 @@
     <div id="datos" class="hidden">
       <div class="kv"><b>Referencia:</b> <span id="vReference">—</span></div>
       <div class="kv"><b>Estado:</b> <span id="vStatus" class="pill">—</span></div>
-      <div class="kv"><b>Monto COP:</b> <span id="vAmount">—</span></div>
+      <div class="kv"><b>Monto COP:</b> <span id="vAmountCop">—</span></div>
       <div class="kv"><b>Moneda:</b> <span id="vCurrency">—</span></div>
       <div class="kv"><b>Monto original:</b> <span id="vOriginalAmount">—</span></div>
       <div class="kv"><b>Moneda original:</b> <span id="vOriginalCurrency">—</span></div>
@@ -75,6 +75,10 @@
 </main>
 
 <script>
+function toCamel(s){
+  return s.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+}
+
 const qs = new URLSearchParams(location.search);
 const keys = ['reference','status','amount_cop','currency','original_amount','original_currency','trm','merchant_id','merchant_name','bank','doc_number','customer_name','customer_email','timestamp','transaction_id','signature'];
 
@@ -83,7 +87,7 @@ keys.forEach(k=>{
   const v = qs.get(k);
   if(v && k!=='signature'){
     tieneDatos = true;
-    const el = document.getElementById('v'+k.charAt(0).toUpperCase()+k.slice(1));
+    const el = document.getElementById('v'+toCamel(k));
     if(el) el.textContent = v;
     const pill = document.getElementById('vStatus');
     if(k==='status' && pill){
@@ -97,7 +101,6 @@ document.getElementById('sinDatos').hidden = tieneDatos;
 document.getElementById('datos').hidden = !tieneDatos;
 
 if(tieneDatos){
-  // Guardar los datos limpios (sin signature) para verificar
   const params = {};
   keys.forEach(k=>{
     const v = qs.get(k);
