@@ -42,7 +42,7 @@
 <header>
   <div class="logo">Pay<span>Sim</span> · Prueba de pago</div>
   <span class="muted" style="margin-left:auto;font-size:13px">Simulador estilo PSE</span>
-  <button id="theme-toggle" class="theme-toggle" title="Cambiar tema claro/oscuro">🌙</button>
+
 </header>
 
 <main>
@@ -58,24 +58,7 @@
   </div>
 
   <div class="card">
-    <h2>3. Configurar URL de callback de tu APIKey</h2>
-    <p class="muted">Obtén tu <code>token de sesión</code> y <code>ID de la APIKey</code> desde la consola de PaySim (después de iniciar sesión con Google).</p>
-    <div class="row">
-      <label>Token de sesión (Bearer)</label>
-      <input id="sessionToken" placeholder="de la consola #session=..." class="full">
-    </div>
-    <div class="row">
-      <label>ID de la APIKey</label>
-      <input id="apikeyId" placeholder="72799dfb-...">
-      <label>Nueva URL de callback</label>
-      <input id="callbackUrl" placeholder="https://tucomercio.com/retorno" class="full">
-    </div>
-    <button id="btnActualizarCallback">Actualizar callback en la API</button>
-    <div id="cbActualizarResultado" class="panel" style="display:none"></div>
-  </div>
-
-  <div class="card">
-    <h2>5. Datos del pago (payload)</h2>
+    <h2>2. Datos del pago (payload)</h2>
     <div class="row">
       <label>Monto (obligatorio)</label>
       <input id="amount" type="number" value="100000" step="0.01">
@@ -120,7 +103,7 @@
   </div>
 
   <div class="card">
-    <h2>5. Simular callback del comercio</h2>
+    <h2>3. Simular callback del comercio</h2>
     <p class="muted">Cuando el pagador termine, PaySim redirige a tu URL de callback con estos parámetros firmados. Pega aquí la URL completa que reciba tu comercio para verificarla:</p>
     <input id="callbackUrlSim" placeholder="https://tucomercio.com/callback?reference=...&status=EXITOSO&signature=..." class="full">
     <button id="btnVerificar">Verificar firma del callback</button>
@@ -128,7 +111,7 @@
   </div>
 
   <div class="card">
-    <h2>6. Consultar estado de una transacción</h2>
+    <h2>4. Consultar estado de una transacción</h2>
     <div class="row">
       <label>Referencia</label>
       <input id="qRef" placeholder="K7QP2X9M4A">
