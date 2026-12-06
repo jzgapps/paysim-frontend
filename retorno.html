@@ -11,47 +11,21 @@
 
     <style>
         :root {
-            --bg: #f3f6fb;
-            --surface: #ffffff;
-            --surface-soft: #f8fafc;
+            --bg: #0b1220;
+            --surface: #131c2e;
+            --surface-soft: #1e293b;
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
-            --text: #172033;
-            --muted: #64748b;
-            --border: #e5eaf1;
+            --text: #e6edf7;
+            --muted: #8fa3c0;
+            --border: #22304a;
             --success: #15803d;
-            --success-bg: #dcfce7;
-            --danger: #dc2626;
-            --danger-bg: #fee2e2;
-            --warning: #b45309;
-            --warning-bg: #fef3c7;
-            --radius: 16px;
-        }
-
-        body.dark {
-            --bg: #0f172a;
-            --surface: #1e293b;
-            --surface-soft: #0f172a;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --border: #334155;
             --success-bg: #064e3b;
+            --danger: #dc2626;
             --danger-bg: #450a0a;
+            --warning: #b45309;
             --warning-bg: #451a03;
-        }
-
-        body.dark .card {
-            box-shadow: 0 8px 30px rgba(0, 0, 0, .4);
-        }
-
-        body.dark .technical .details {
-            background: #0f172a;
-        }
-
-        body.dark .security-notice {
-            background: #1e3a8a;
-            border-color:#3730a3;
-            color:#bfdbfe;
+            --radius: 16px;
         }
 
         * {
@@ -71,7 +45,7 @@
         /* HEADER */
 
         header {
-            background: #101828;
+            background: var(--bg);
             color: white;
             padding: 17px 24px;
         }
@@ -96,7 +70,7 @@
 
         .header-label {
             font-size: 12px;
-            color: #cbd5e1;
+            color: var(--mut);
         }
 
         /* CONTENEDOR */
@@ -112,7 +86,7 @@
             border: 1px solid var(--border);
             border-radius: var(--radius);
             overflow: hidden;
-            box-shadow: 0 8px 30px rgba(15, 23, 42, .05);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .4);
         }
 
         .card-content {
@@ -398,7 +372,6 @@
     <div class="header-content">
         <div class="logo">Pay<span>Sim</span></div>
         <div class="header-label">Confirmación de pago</div>
-        <button id="theme-toggle" class="theme-toggle" title="Cambiar tema">🌙</button>
     </div>
 </header>
 
@@ -883,21 +856,6 @@
     console.log("Estado:", status);
 
     // --- Tema claro/oscuro ---
-    (function(){
-        const themeToggle = document.getElementById('theme-toggle');
-        const htmlEl = document.documentElement;
-        const savedTheme = localStorage.getItem('paysim_frontend_theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const isDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
-        if (isDark) htmlEl.classList.add('dark');
-        if (themeToggle) {
-            themeToggle.textContent = isDark ? '☀️' : '🌙';
-            themeToggle.onclick = () => {
-                const nowDark = htmlEl.classList.toggle('dark');
-                localStorage.setItem('paysim_frontend_theme', nowDark ? 'dark' : 'light');
-                themeToggle.textContent = nowDark ? '☀️' : '🌙';
-            };
-        }
     })();
 
 })();
