@@ -27,7 +27,6 @@
   .firma input{width:100%;padding:8px 11px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--txt);font:inherit}
   .firma button{margin-top:10px}
   button{font:inherit;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;background:var(--acc);color:#fff;font-weight:600;margin-top:16px}
-  button.secondary{background:#f1f5f9;color:var(--txt);border:1px solid var(--line)}
   .hidden{display:none}
   pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:auto;font-size:12px;max-height:200px;margin-top:10px}
 </style>
@@ -43,26 +42,12 @@
     <p class="mut">Esta página recibe el callback de PaySim y muestra los datos de la transacción.</p>
 
     <div id="sinDatos">
-      <div class="mut">No se recibieron parámetros de callback. Esta página se abre automáticamente cuando PaySim redirige al comercio.</div>
+      <div class="mut">No se recibieron parámetros de callback.</div>
       <p class="mut">URL esperada: <code>https://jzgapps.github.io/paysim-frontend/retorno.html?reference=...&amp;status=EXITOSO&amp;signature=...</code></p>
     </div>
 
     <div id="datos" class="hidden">
-      <div class="kv"><b>Referencia:</b> <span id="vReference">—</span></div>
-      <div class="kv"><b>Estado:</b> <span id="vStatus" class="pill">—</span></div>
-      <div class="kv"><b>Monto COP:</b> <span id="vAmountCop">—</span></div>
-      <div class="kv"><b>Moneda:</b> <span id="vCurrency">—</span></div>
-      <div class="kv"><b>Monto original:</b> <span id="vOriginalAmount">—</span></div>
-      <div class="kv"><b>Moneda original:</b> <span id="vOriginalCurrency">—</span></div>
-      <div class="kv"><b>TRM:</b> <span id="vTrm">—</span></div>
-      <div class="kv"><b>Comercio ID:</b> <span id="vMerchantId">—</span></div>
-      <div class="kv"><b>Comercio:</b> <span id="vMerchantName">—</span></div>
-      <div class="kv"><b>Banco:</b> <span id="vBank">—</span></div>
-      <div class="kv"><b>Documento:</b> <span id="vDocNumber">—</span></div>
-      <div class="kv"><b>Pagador:</b> <span id="vCustomerName">—</span></div>
-      <div class="kv"><b>Correo:</b> <span id="vCustomerEmail">—</span></div>
-      <div class="kv"><b>Timestamp:</b> <span id="vTimestamp">—</span></div>
-      <div class="kv"><b>Transaction ID:</b> <span id="vTransactionId">—</span></div>
+      <div id="paramsList"></div>
 
       <div class="firma">
         <label>Verificar firma (opcional)</label>
@@ -77,71 +62,54 @@
 <script>
 (function(){
   const qs = new URLSearchParams(location.search);
-
-  // Mapeo explícito: parámetro URL → id del elemento HTML
-  const MAP = {
-    reference: 'vReference',
-    status: 'vStatus',
-    amount_cop: 'vAmountCop',
-    currency: 'vCurrency',
-    original_amount: 'vOriginalAmount',
-    original_currency: 'vOriginalCurrency',
-    trm: 'vTrm',
-    merchant_id: 'vMerchantId',
-    merchant_name: 'vMerchantName',
-    bank: 'vBank',
-    doc_number: 'vDocNumber',
-    customer_name: 'vCustomerName',
-    customer_email: 'vCustomerEmail',
-    timestamp: 'vTimestamp',
-    transaction_id: 'vTransactionId',
-  };
-
   const params = {};
-  let tieneDatos = false;
+  for (const [k, v] of qs.entries()) {
+    params[k] = v;
+  }
 
-  for (const [key, elId] of Object.entries(MAP)) {
-    const v = qs.get(key);
-    if (v) {
-      tieneDatos = true;
-      params[key] = v;
-      const el = document.getElementById(elId);
-      if (el) el.textContent = v;
-      if (key === 'status') {
-        const pill = document.getElementById('vStatus');
-        if (pill) {
-          pill.textContent = v;
-          pill.className = 'pill ' + (v === 'EXITOSO' ? 'ok' : v === 'CANCELADA' ? 'bad' : 'pen');
-        }
-      }
+  const list = document.getElementById('paramsList');
+  const sinDatos = document.getElementById('sinDatos');
+  const datos = document.getElementById('datos');
+
+  if (Object.keys(params).length === 0) {
+    sinDatos.hidden = false;
+    datos.hidden = true;
+    return;
+  }
+
+  sinDatos.hidden = true;
+  datos.hidden = false;
+
+  // Mostrar todos los parámetros excepto signature
+  let html = '';
+  for (const [k, v] of Object.entries(params)) {
+    if (k === 'signature') continue;
+    const pill = k === 'status' ? ' <span class="pill ' + (v === 'EXITOSO' ? 'ok' : v === 'CANCELADA' ? 'bad' : 'pen') + '">' + v + '</span>' : '';
+    html += '<div class="kv"><b>' + k + ':</b> ' + v + pill + '</div>';
+  }
+  list.innerHTML = html;
+
+  // Verificación de firma
+  const signature = params.signature;
+  delete params.signature;
+
+  document.getElementById('btnVerificar').onclick = async () => {
+    const secret = document.getElementById('cbSecret').value.trim();
+    if (!secret) { alert('Ingresa tu CALLBACK_SECRET'); return; }
+    try {
+      const enc = new TextEncoder();
+      const key = await crypto.subtle.importKey('raw', enc.encode(secret), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+      const ordered = Object.entries(params).sort(([a],[b])=>a.localeCompare(b))
+        .map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
+      const sig = await crypto.subtle.sign('HMAC', key, enc.encode(ordered));
+      const hex = Array.from(new Uint8Array(sig)).map(b=>b.toString(16).padStart(2,'0')).join('');
+      const res = document.getElementById('vFirmaResultado');
+      res.textContent = hex === signature ? 'Firma válida ✓' : 'Firma inválida ✗';
+      res.className = 'mut ' + (hex===signature?'ok':'bad');
+    } catch (e) {
+      alert('Error verificando: ' + e.message);
     }
-  }
-
-  document.getElementById('sinDatos').hidden = tieneDatos;
-  document.getElementById('datos').hidden = !tieneDatos;
-
-  if (tieneDatos) {
-    const signature = params.signature;
-    delete params.signature;
-
-    document.getElementById('btnVerificar').onclick = async () => {
-      const secret = document.getElementById('cbSecret').value.trim();
-      if (!secret) { alert('Ingresa tu CALLBACK_SECRET'); return; }
-      try {
-        const enc = new TextEncoder();
-        const key = await crypto.subtle.importKey('raw', enc.encode(secret), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
-        const ordered = Object.entries(params).sort(([a],[b])=>a.localeCompare(b))
-          .map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
-        const sig = await crypto.subtle.sign('HMAC', key, enc.encode(ordered));
-        const hex = Array.from(new Uint8Array(sig)).map(b=>b.toString(16).padStart(2,'0')).join('');
-        const res = document.getElementById('vFirmaResultado');
-        res.textContent = hex === signature ? 'Firma válida ✓' : 'Firma inválida ✗';
-        res.className = 'mut ' + (hex===signature?'ok':'bad');
-      } catch (e) {
-        alert('Error verificando: ' + e.message);
-      }
-    };
-  }
+  };
 })();
 </script>
 </body>
