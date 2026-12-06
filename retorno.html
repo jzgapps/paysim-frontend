@@ -4,18 +4,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>PaySim — Retorno de pago</title>
+    <meta name="theme-color" content="#101828">
+
+    <title>PaySim | Confirmación de pago</title>
 
     <style>
         :root {
-            --bg: #f5f7fa;
-            --card: #ffffff;
-            --line: #e2e8f0;
-            --txt: #1e293b;
-            --mut: #64748b;
-            --acc: #2563eb;
-            --ok: #16a34a;
-            --bad: #dc2626;
+            --bg: #f3f6fb;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --text: #172033;
+            --muted: #64748b;
+            --border: #e5eaf1;
+            --success: #15803d;
+            --success-bg: #dcfce7;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --warning: #b45309;
+            --warning-bg: #fef3c7;
+            --radius: 16px;
         }
 
         * {
@@ -24,132 +33,331 @@
 
         body {
             margin: 0;
-            font: 15px/1.6 system-ui, sans-serif;
+            min-height: 100vh;
+            font-family: Inter, system-ui, -apple-system,
+                BlinkMacSystemFont, "Segoe UI", sans-serif;
             background: var(--bg);
-            color: var(--txt);
+            color: var(--text);
+            line-height: 1.5;
         }
 
+        /* HEADER */
+
         header {
-            background: #0f172a;
+            background: #101828;
             color: white;
-            padding: 16px 24px;
+            padding: 17px 24px;
+        }
+
+        .header-content {
+            max-width: 850px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
 
         .logo {
-            font-weight: 700;
-            font-size: 18px;
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
         }
 
         .logo span {
             color: #60a5fa;
         }
 
+        .header-label {
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+
+        /* CONTENEDOR */
+
         main {
-            max-width: 640px;
+            max-width: 760px;
             margin: 40px auto;
-            padding: 0 20px;
+            padding: 0 20px 40px;
         }
 
         .card {
-            background: white;
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            padding: 24px;
-            box-shadow: 0 1px 3px #00000008;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, .05);
         }
 
-        h1 {
-            font-size: 20px;
-            margin: 0 0 8px;
+        .card-content {
+            padding: 28px;
         }
 
-        h2 {
-            font-size: 16px;
-            margin: 20px 0 14px;
+        /* ESTADO DEL PAGO */
+
+        .status-section {
+            text-align: center;
+            padding: 34px 20px 28px;
+            border-bottom: 1px solid var(--border);
         }
 
-        .mut {
-            color: var(--mut);
-            font-size: 13px;
-        }
-
-        .kv {
-            margin: 8px 0;
-            font-size: 14px;
-            border-bottom: 1px solid var(--line);
-            padding-bottom: 8px;
-            overflow-wrap: anywhere;
-        }
-
-        .kv b {
-            color: #0369a1;
-        }
-
-        .pill {
-            display: inline-block;
-            padding: 3px 10px;
-            border-radius: 99px;
-            font-size: 12px;
+        .status-icon {
+            width: 68px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            font-size: 34px;
             font-weight: 700;
         }
 
-        .ok {
-            background: #12341d;
-            color: #4ade80;
+        .status-icon.success {
+            background: var(--success-bg);
+            color: var(--success);
         }
 
-        .bad {
-            background: #3a1414;
-            color: #f87171;
+        .status-icon.failed {
+            background: var(--danger-bg);
+            color: var(--danger);
         }
 
-        .pen {
-            background: #3a2f10;
-            color: #fbbf24;
+        .status-icon.pending {
+            background: var(--warning-bg);
+            color: var(--warning);
         }
 
-        .firma {
-            background: #f8fafc;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            padding: 14px;
-            margin-top: 20px;
+        .status-icon.unknown {
+            background: #e2e8f0;
+            color: #475569;
         }
 
-        .firma label {
-            display: block;
+        .status-section h1 {
+            margin: 0;
+            font-size: 25px;
+            letter-spacing: -.7px;
+        }
+
+        .status-description {
+            color: var(--muted);
+            font-size: 14px;
+            margin: 8px 0 0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 13px;
+            margin-top: 14px;
+            border-radius: 30px;
             font-size: 12px;
-            color: var(--mut);
-            margin-bottom: 6px;
+            font-weight: 800;
+            letter-spacing: .4px;
         }
 
-        .firma input {
-            width: 100%;
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid var(--line);
-            font: inherit;
+        .status-badge.success {
+            background: var(--success-bg);
+            color: var(--success);
         }
 
-        button {
-            font: inherit;
-            border: 0;
-            border-radius: 8px;
-            padding: 10px 16px;
-            cursor: pointer;
-            background: var(--acc);
-            color: white;
+        .status-badge.failed {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .status-badge.pending {
+            background: var(--warning-bg);
+            color: var(--warning);
+        }
+
+        .status-badge.unknown {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        /* MONTO */
+
+        .amount-section {
+            text-align: center;
+            padding: 26px 20px;
+            background: var(--surface-soft);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .amount-label {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .amount {
+            font-size: clamp(30px, 7vw, 42px);
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            margin: 5px 0;
+            color: var(--text);
+        }
+
+        .currency {
+            font-size: 13px;
+            color: var(--muted);
             font-weight: 600;
-            margin-top: 12px;
         }
 
-        .hidden {
+        /* SECCIONES */
+
+        .section {
+            margin-bottom: 28px;
+        }
+
+        .section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin: 0 0 15px;
+        }
+
+        .section-title .symbol {
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        .details {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 13px 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-size: 13px;
+            color: var(--muted);
+            flex: 1;
+        }
+
+        .detail-value {
+            font-size: 13px;
+            font-weight: 650;
+            text-align: right;
+            overflow-wrap: anywhere;
+            flex: 1;
+        }
+
+        /* INFORMACIÓN TÉCNICA */
+
+        .technical {
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .technical summary {
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .technical .details {
+            margin-top: 14px;
+            background: white;
+        }
+
+        /* FIRMA */
+
+        .security-notice {
+            padding: 14px;
+            border-radius: 10px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            font-size: 12px;
+            margin-top: 18px;
+        }
+
+        .security-notice strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* MENSAJES */
+
+        .no-data {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .no-data h2 {
+            font-size: 20px;
+        }
+
+        .no-data p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 22px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        [hidden] {
             display: none !important;
         }
 
-        .resultado {
-            margin-top: 12px;
-            font-weight: 600;
+        @media (max-width: 520px) {
+
+            header {
+                padding: 15px 18px;
+            }
+
+            main {
+                margin: 22px auto;
+                padding: 0 12px 30px;
+            }
+
+            .card-content {
+                padding: 20px 16px;
+            }
+
+            .status-section {
+                padding: 28px 15px;
+            }
+
+            .status-section h1 {
+                font-size: 22px;
+            }
+
+            .detail-row {
+                gap: 12px;
+            }
+
+            .detail-label,
+            .detail-value {
+                font-size: 12px;
+            }
+
         }
     </style>
 </head>
@@ -157,54 +365,147 @@
 <body>
 
 <header>
-    <div class="logo">Pay<span>Sim</span> · Retorno</div>
+    <div class="header-content">
+        <div class="logo">Pay<span>Sim</span></div>
+        <div class="header-label">Confirmación de pago</div>
+    </div>
 </header>
 
 <main>
+
     <div class="card">
 
-        <h1>Retorno de pago</h1>
+        <!-- SIN PARÁMETROS -->
 
-        <p class="mut">
-            Esta página recibe el callback de PaySim
-            y muestra los datos de la transacción.
-        </p>
-
-        <div id="sinDatos" class="hidden">
-            <p class="mut">
-                No se recibieron parámetros de callback.
+        <section id="noData" class="no-data" hidden>
+            <div class="status-icon unknown">!</div>
+            <h2>Sin información de pago</h2>
+            <p>
+                No se recibieron parámetros en el retorno
+                de la transacción.
             </p>
-        </div>
+        </section>
 
-        <div id="datos" class="hidden">
+        <!-- INFORMACIÓN DEL PAGO -->
 
-            <h2>Información de la transacción</h2>
+        <div id="paymentContent" hidden>
 
-            <div id="paramsList"></div>
+            <!-- ESTADO -->
 
-            <div class="firma">
+            <section class="status-section">
 
-                <h2>Verificación de firma</h2>
+                <div id="statusIcon"
+                     class="status-icon unknown">?</div>
 
-                <label for="cbSecret">
-                    CALLBACK_SECRET
-                </label>
+                <h1 id="statusTitle">
+                    Estado de la transacción
+                </h1>
 
-                <input
-                    id="cbSecret"
-                    type="password"
-                    placeholder="Ingresa tu CALLBACK_SECRET"
-                    autocomplete="off"
-                >
+                <p id="statusDescription"
+                   class="status-description">
+                    Resultado recibido desde PaySim.
+                </p>
 
-                <button id="btnVerificar">
-                    Verificar firma HMAC-SHA256
-                </button>
+                <span id="statusBadge"
+                      class="status-badge unknown">
+                    DESCONOCIDO
+                </span>
 
-                <div
-                    id="vFirmaResultado"
-                    class="resultado"
-                    aria-live="polite">
+            </section>
+
+            <!-- MONTO -->
+
+            <section class="amount-section">
+
+                <div class="amount-label">
+                    Valor de la transacción
+                </div>
+
+                <div id="amount" class="amount">
+                    $0
+                </div>
+
+                <div id="currency" class="currency">
+                    COP
+                </div>
+
+            </section>
+
+            <div class="card-content">
+
+                <!-- TRANSACCIÓN -->
+
+                <section class="section">
+
+                    <h2 class="section-title">
+                        <span class="symbol">▣</span>
+                        Información de la transacción
+                    </h2>
+
+                    <div id="transactionDetails"
+                         class="details"></div>
+
+                </section>
+
+                <!-- COMERCIO -->
+
+                <section class="section">
+
+                    <h2 class="section-title">
+                        <span class="symbol">▤</span>
+                        Información del comercio
+                    </h2>
+
+                    <div id="merchantDetails"
+                         class="details"></div>
+
+                </section>
+
+                <!-- CLIENTE -->
+
+                <section class="section">
+
+                    <h2 class="section-title">
+                        <span class="symbol">♙</span>
+                        Información del cliente
+                    </h2>
+
+                    <div id="customerDetails"
+                         class="details"></div>
+
+                </section>
+
+                <!-- INFORMACIÓN TÉCNICA -->
+
+                <section class="section">
+
+                    <details class="technical">
+
+                        <summary>
+                            Ver detalles técnicos del callback
+                        </summary>
+
+                        <div id="technicalDetails"
+                             class="details"></div>
+
+                    </details>
+
+                </section>
+
+                <!-- SEGURIDAD -->
+
+                <div class="security-notice">
+
+                    <strong>Información de seguridad</strong>
+
+                    <span id="signatureStatus">
+                        No se ha verificado criptográficamente
+                        la firma de esta transacción.
+                    </span>
+
+                    La confirmación definitiva del pago debe
+                    realizarse mediante el backend de PaySim.
+
                 </div>
 
             </div>
@@ -212,44 +513,345 @@
         </div>
 
     </div>
+
+    <footer class="footer">
+        PaySim · Plataforma de simulación de pagos
+    </footer>
+
 </main>
 
 <script>
+(function () {
 
-(() => {
-    const output = document.getElementById('paramsList');
-    const sinDatos = document.getElementById('sinDatos');
-    const datos = document.getElementById('datos');
+    "use strict";
 
-    const url = new URL(window.location.href);
-    const params = url.searchParams;
+    // ==========================================
+    // 1. CAPTURAR PARÁMETROS DE LA URL
+    // ==========================================
 
-    console.log('URL completa:', window.location.href);
-    console.log('Parámetros recibidos:', [...params.entries()]);
-    console.log('Cantidad de parámetros:', [...params].length);
+    const searchParams = new URLSearchParams(
+        window.location.search
+    );
 
-    sinDatos.classList.add('hidden');
-    datos.classList.remove('hidden');
+    const params = Object.fromEntries(
+        searchParams.entries()
+    );
 
-    output.replaceChildren();
+    const hasParams = searchParams.size > 0;
 
-    if ([...params].length === 0) {
-        sinDatos.classList.remove('hidden');
-        datos.classList.add('hidden');
-        sinDatos.textContent = 'No llegaron parámetros a JavaScript.';
+    const noData = document.getElementById("noData");
+
+    const paymentContent =
+        document.getElementById("paymentContent");
+
+    // ==========================================
+    // 2. VALIDAR RECEPCIÓN DE DATOS
+    // ==========================================
+
+    if (!hasParams) {
+        noData.hidden = false;
         return;
     }
 
-    for (const [key, value] of params.entries()) {
-        const div = document.createElement('div');
-        div.className = 'kv';
-        div.textContent = `${key}: ${value}`;
-        output.appendChild(div);
+    paymentContent.hidden = false;
+
+    // ==========================================
+    // 3. FUNCIONES AUXILIARES
+    // ==========================================
+
+    function getParam(name, fallback = "No disponible") {
+
+        const value = params[name];
+
+        if (value === undefined || value === "") {
+            return fallback;
+        }
+
+        return value;
     }
 
-    console.log('Callback procesado correctamente.');
-})();
+    function addDetail(containerId, label, value) {
 
+        const container =
+            document.getElementById(containerId);
+
+        if (value === undefined ||
+            value === null ||
+            value === "") {
+            return;
+        }
+
+        const row = document.createElement("div");
+        row.className = "detail-row";
+
+        const title = document.createElement("span");
+        title.className = "detail-label";
+        title.textContent = label;
+
+        const content = document.createElement("span");
+        content.className = "detail-value";
+        content.textContent = value;
+
+        row.appendChild(title);
+        row.appendChild(content);
+
+        container.appendChild(row);
+    }
+
+    function formatAmount(value) {
+
+        const amount = Number(value);
+
+        if (value === undefined ||
+            value === "" ||
+            !Number.isFinite(amount)) {
+            return "No disponible";
+        }
+
+        return new Intl.NumberFormat("es-CO", {
+            style: "currency",
+            currency: "COP",
+            maximumFractionDigits: 0
+        }).format(amount);
+    }
+
+    function formatDate(value) {
+
+        if (!value) {
+            return "No disponible";
+        }
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return value;
+        }
+
+        return new Intl.DateTimeFormat("es-CO", {
+            dateStyle: "long",
+            timeStyle: "medium",
+            timeZone: "America/Bogota"
+        }).format(date);
+
+    }
+
+    // ==========================================
+    // 4. DETERMINAR ESTADO
+    // ==========================================
+
+    const status = getParam("status", "DESCONOCIDO")
+        .trim()
+        .toUpperCase();
+
+    const statusIcon =
+        document.getElementById("statusIcon");
+
+    const statusTitle =
+        document.getElementById("statusTitle");
+
+    const statusDescription =
+        document.getElementById("statusDescription");
+
+    const statusBadge =
+        document.getElementById("statusBadge");
+
+    const statusConfig = {
+
+        EXITOSO: {
+            icon: "✓",
+            title: "¡Pago exitoso!",
+            description: "El callback informa que la transacción fue exitosa.",
+            className: "success"
+        },
+
+        CANCELADA: {
+            icon: "✕",
+            title: "Pago cancelado",
+            description: "La transacción fue reportada como cancelada.",
+            className: "failed"
+        },
+
+        RECHAZADO: {
+            icon: "✕",
+            title: "Pago rechazado",
+            description: "La transacción fue reportada como rechazada.",
+            className: "failed"
+        },
+
+        PENDIENTE: {
+            icon: "…",
+            title: "Pago pendiente",
+            description: "La transacción todavía está pendiente.",
+            className: "pending"
+        }
+
+    };
+
+    const config = statusConfig[status] || {
+        icon: "?",
+        title: "Estado de transacción",
+        description: "Se recibió un estado no reconocido.",
+        className: "unknown"
+    };
+
+    statusIcon.textContent = config.icon;
+    statusIcon.className =
+        "status-icon " + config.className;
+
+    statusTitle.textContent = config.title;
+
+    statusDescription.textContent =
+        config.description;
+
+    statusBadge.textContent = status;
+
+    statusBadge.className =
+        "status-badge " + config.className;
+
+    // ==========================================
+    // 5. MOSTRAR MONTO
+    // ==========================================
+
+    const amountValue = params.amount_cop;
+
+    document.getElementById("amount").textContent =
+        formatAmount(amountValue);
+
+    document.getElementById("currency").textContent =
+        getParam("currency", "COP");
+
+    // ==========================================
+    // 6. INFORMACIÓN DE TRANSACCIÓN
+    // ==========================================
+
+    addDetail(
+        "transactionDetails",
+        "Referencia",
+        getParam("reference")
+    );
+
+    addDetail(
+        "transactionDetails",
+        "ID de transacción",
+        getParam("transaction_id")
+    );
+
+    addDetail(
+        "transactionDetails",
+        "Estado",
+        status
+    );
+
+    addDetail(
+        "transactionDetails",
+        "Banco",
+        getParam("bank")
+    );
+
+    addDetail(
+        "transactionDetails",
+        "Fecha y hora",
+        formatDate(params.timestamp)
+    );
+
+    addDetail(
+        "transactionDetails",
+        "TRM",
+        getParam("trm")
+    );
+
+    // ==========================================
+    // 7. INFORMACIÓN DEL COMERCIO
+    // ==========================================
+
+    addDetail(
+        "merchantDetails",
+        "Nombre del comercio",
+        getParam("merchant_name")
+    );
+
+    addDetail(
+        "merchantDetails",
+        "Identificación del comercio",
+        getParam("merchant_id")
+    );
+
+    // ==========================================
+    // 8. INFORMACIÓN DEL CLIENTE
+    // ==========================================
+
+    addDetail(
+        "customerDetails",
+        "Nombre del cliente",
+        getParam("customer_name")
+    );
+
+    addDetail(
+        "customerDetails",
+        "Documento",
+        getParam("doc_number")
+    );
+
+    addDetail(
+        "customerDetails",
+        "Correo electrónico",
+        getParam("customer_email")
+    );
+
+    // ==========================================
+    // 9. DETALLES TÉCNICOS
+    // ==========================================
+
+    const excludedParams = [
+        "customer_email",
+        "doc_number",
+        "signature"
+    ];
+
+    for (const [key, value] of Object.entries(params)) {
+
+        if (excludedParams.includes(key)) {
+            continue;
+        }
+
+        addDetail(
+            "technicalDetails",
+            key,
+            value
+        );
+
+    }
+
+    // ==========================================
+    // 10. INFORMACIÓN DE FIRMA
+    // ==========================================
+
+    const signatureStatus =
+        document.getElementById("signatureStatus");
+
+    if (params.signature) {
+
+        signatureStatus.textContent =
+            "Se recibió un parámetro de firma. " +
+            "Su autenticidad todavía no ha sido verificada.";
+
+    } else {
+
+        signatureStatus.textContent =
+            "El callback no contiene un parámetro de firma.";
+
+    }
+
+    // ==========================================
+    // 11. DEPURACIÓN
+    // ==========================================
+
+    console.log("PaySim - Retorno de pago");
+    console.log("URL:", window.location.href);
+    console.log("Parámetros recibidos:", params);
+    console.log("Estado:", status);
+
+})();
 </script>
 
 </body>
