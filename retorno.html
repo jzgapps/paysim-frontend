@@ -1,116 +1,256 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PaySim — Retorno de pago</title>
-<style>
-  :root{--bg:#f5f7fa;--card:#ffffff;--line:#e2e8f0;--txt:#1e293b;--mut:#64748b;--acc:#2563eb;--ok:#16a34a;--bad:#dc2626}
-  *{box-sizing:border-box}
-  body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt)}
-  header{background:#0f172a;color:#fff;padding:16px 24px;display:flex;align-items:center;gap:12px}
-  .logo{font-weight:700;font-size:18px}.logo span{color:#60a5fa}
-  main{max-width:640px;margin:40px auto;padding:0 20px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-  h1{font-size:20px;margin:0 0 8px}
-  h2{font-size:16px;margin:0 0 14px;color:var(--txt);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
-  p.mut{color:var(--mut);margin:6px 0;font-size:13px}
-  .kv{margin:8px 0;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:8px}
-  .kv:last-child{border-bottom:none}
-  .kv b{color:#0369a1}
-  .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
-  .ok{background:#12341d;color:#4ade80}
-  .bad{background:#3a1414;color:#f87171}
-  .pen{background:#3a2f10;color:#fbbf24}
-  .firma{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:16px}
-  .firma label{display:block;font-size:12px;color:var(--mut);margin-bottom:6px}
-  .firma input{width:100%;padding:8px 11px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--txt);font:inherit}
-  .firma button{margin-top:10px}
-  button{font:inherit;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;background:var(--acc);color:#fff;font-weight:600;margin-top:16px}
-  .hidden{display:none}
-  pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:auto;font-size:12px;max-height:200px;margin-top:10px}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PaySim — Retorno de pago</title>
+
+    <style>
+        :root {
+            --bg: #f5f7fa;
+            --card: #ffffff;
+            --line: #e2e8f0;
+            --txt: #1e293b;
+            --mut: #64748b;
+            --acc: #2563eb;
+            --ok: #16a34a;
+            --bad: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font: 15px/1.6 system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--txt);
+        }
+
+        header {
+            background: #0f172a;
+            color: white;
+            padding: 16px 24px;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .logo span {
+            color: #60a5fa;
+        }
+
+        main {
+            max-width: 640px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px #00000008;
+        }
+
+        h1 {
+            font-size: 20px;
+            margin: 0 0 8px;
+        }
+
+        h2 {
+            font-size: 16px;
+            margin: 20px 0 14px;
+        }
+
+        .mut {
+            color: var(--mut);
+            font-size: 13px;
+        }
+
+        .kv {
+            margin: 8px 0;
+            font-size: 14px;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .kv b {
+            color: #0369a1;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .ok {
+            background: #12341d;
+            color: #4ade80;
+        }
+
+        .bad {
+            background: #3a1414;
+            color: #f87171;
+        }
+
+        .pen {
+            background: #3a2f10;
+            color: #fbbf24;
+        }
+
+        .firma {
+            background: #f8fafc;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 14px;
+            margin-top: 20px;
+        }
+
+        .firma label {
+            display: block;
+            font-size: 12px;
+            color: var(--mut);
+            margin-bottom: 6px;
+        }
+
+        .firma input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+            font: inherit;
+        }
+
+        button {
+            font: inherit;
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 16px;
+            cursor: pointer;
+            background: var(--acc);
+            color: white;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .resultado {
+            margin-top: 12px;
+            font-weight: 600;
+        }
+    </style>
 </head>
+
 <body>
+
 <header>
-  <div class="logo">Pay<span>Sim</span> · Retorno</div>
+    <div class="logo">Pay<span>Sim</span> · Retorno</div>
 </header>
 
 <main>
-  <div class="card">
-    <h1>Retorno de pago</h1>
-    <p class="mut">Esta página recibe el callback de PaySim y muestra los datos de la transacción.</p>
+    <div class="card">
 
-    <div id="sinDatos">
-      <div class="mut">No se recibieron parámetros de callback.</div>
-      <p class="mut">URL esperada: <code>https://jzgapps.github.io/paysim-frontend/retorno.html?reference=...&amp;status=EXITOSO&amp;signature=...</code></p>
+        <h1>Retorno de pago</h1>
+
+        <p class="mut">
+            Esta página recibe el callback de PaySim
+            y muestra los datos de la transacción.
+        </p>
+
+        <div id="sinDatos" class="hidden">
+            <p class="mut">
+                No se recibieron parámetros de callback.
+            </p>
+        </div>
+
+        <div id="datos" class="hidden">
+
+            <h2>Información de la transacción</h2>
+
+            <div id="paramsList"></div>
+
+            <div class="firma">
+
+                <h2>Verificación de firma</h2>
+
+                <label for="cbSecret">
+                    CALLBACK_SECRET
+                </label>
+
+                <input
+                    id="cbSecret"
+                    type="password"
+                    placeholder="Ingresa tu CALLBACK_SECRET"
+                    autocomplete="off"
+                >
+
+                <button id="btnVerificar">
+                    Verificar firma HMAC-SHA256
+                </button>
+
+                <div
+                    id="vFirmaResultado"
+                    class="resultado"
+                    aria-live="polite">
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
-
-    <div id="datos" class="hidden">
-      <div id="paramsList"></div>
-
-      <div class="firma">
-        <label>Verificar firma (opcional)</label>
-        <input id="cbSecret" type="password" placeholder="CALLBACK_SECRET">
-        <button id="btnVerificar">Verificar firma HMAC-SHA256</button>
-        <div id="vFirmaResultado" class="mut" style="margin-top:10px"></div>
-      </div>
-    </div>
-  </div>
 </main>
 
 <script>
-(function(){
-  const qs = new URLSearchParams(location.search);
-  const params = {};
-  for (const [k, v] of qs.entries()) {
-    params[k] = v;
-  }
 
-  const list = document.getElementById('paramsList');
-  const sinDatos = document.getElementById('sinDatos');
-  const datos = document.getElementById('datos');
+(() => {
+    const output = document.getElementById('paramsList');
+    const sinDatos = document.getElementById('sinDatos');
+    const datos = document.getElementById('datos');
 
-  if (Object.keys(params).length === 0) {
-    sinDatos.hidden = false;
-    datos.hidden = true;
-    return;
-  }
+    const url = new URL(window.location.href);
+    const params = url.searchParams;
 
-  sinDatos.hidden = true;
-  datos.hidden = false;
+    console.log('URL completa:', window.location.href);
+    console.log('Parámetros recibidos:', [...params.entries()]);
+    console.log('Cantidad de parámetros:', [...params].length);
 
-  // Mostrar todos los parámetros excepto signature
-  let html = '';
-  for (const [k, v] of Object.entries(params)) {
-    if (k === 'signature') continue;
-    const pill = k === 'status' ? ' <span class="pill ' + (v === 'EXITOSO' ? 'ok' : v === 'CANCELADA' ? 'bad' : 'pen') + '">' + v + '</span>' : '';
-    html += '<div class="kv"><b>' + k + ':</b> ' + v + pill + '</div>';
-  }
-  list.innerHTML = html;
+    sinDatos.classList.add('hidden');
+    datos.classList.remove('hidden');
 
-  // Verificación de firma
-  const signature = params.signature;
-  delete params.signature;
+    output.replaceChildren();
 
-  document.getElementById('btnVerificar').onclick = async () => {
-    const secret = document.getElementById('cbSecret').value.trim();
-    if (!secret) { alert('Ingresa tu CALLBACK_SECRET'); return; }
-    try {
-      const enc = new TextEncoder();
-      const key = await crypto.subtle.importKey('raw', enc.encode(secret), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
-      const ordered = Object.entries(params).sort(([a],[b])=>a.localeCompare(b))
-        .map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
-      const sig = await crypto.subtle.sign('HMAC', key, enc.encode(ordered));
-      const hex = Array.from(new Uint8Array(sig)).map(b=>b.toString(16).padStart(2,'0')).join('');
-      const res = document.getElementById('vFirmaResultado');
-      res.textContent = hex === signature ? 'Firma válida ✓' : 'Firma inválida ✗';
-      res.className = 'mut ' + (hex===signature?'ok':'bad');
-    } catch (e) {
-      alert('Error verificando: ' + e.message);
+    if ([...params].length === 0) {
+        sinDatos.classList.remove('hidden');
+        datos.classList.add('hidden');
+        sinDatos.textContent = 'No llegaron parámetros a JavaScript.';
+        return;
     }
-  };
+
+    for (const [key, value] of params.entries()) {
+        const div = document.createElement('div');
+        div.className = 'kv';
+        div.textContent = `${key}: ${value}`;
+        output.appendChild(div);
+    }
+
+    console.log('Callback procesado correctamente.');
 })();
+
 </script>
+
 </body>
 </html>
