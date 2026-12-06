@@ -42,7 +42,7 @@
     <h1>Retorno de pago</h1>
     <p class="mut">Esta página recibe el callback de PaySim y muestra los datos de la transacción.</p>
 
-    <div id="sinDatos" class="hidden">
+    <div id="sinDatos">
       <div class="mut">No se recibieron parámetros de callback. Esta página se abre automáticamente cuando PaySim redirige al comercio.</div>
       <p class="mut">URL esperada: <code>https://jzgapps.github.io/paysim-frontend/retorno.html?reference=...&amp;status=EXITOSO&amp;signature=...</code></p>
     </div>
@@ -75,54 +75,74 @@
 </main>
 
 <script>
-function toCamel(s){
-  return s.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
-}
+(function(){
+  const qs = new URLSearchParams(location.search);
 
-const qs = new URLSearchParams(location.search);
-const keys = ['reference','status','amount_cop','currency','original_amount','original_currency','trm','merchant_id','merchant_name','bank','doc_number','customer_name','customer_email','timestamp','transaction_id','signature'];
+  // Mapeo explícito: parámetro URL → id del elemento HTML
+  const MAP = {
+    reference: 'vReference',
+    status: 'vStatus',
+    amount_cop: 'vAmountCop',
+    currency: 'vCurrency',
+    original_amount: 'vOriginalAmount',
+    original_currency: 'vOriginalCurrency',
+    trm: 'vTrm',
+    merchant_id: 'vMerchantId',
+    merchant_name: 'vMerchantName',
+    bank: 'vBank',
+    doc_number: 'vDocNumber',
+    customer_name: 'vCustomerName',
+    customer_email: 'vCustomerEmail',
+    timestamp: 'vTimestamp',
+    transaction_id: 'vTransactionId',
+  };
 
-let tieneDatos = false;
-keys.forEach(k=>{
-  const v = qs.get(k);
-  if(v && k!=='signature'){
-    tieneDatos = true;
-    const el = document.getElementById('v'+toCamel(k));
-    if(el) el.textContent = v;
-    const pill = document.getElementById('vStatus');
-    if(k==='status' && pill){
-      pill.textContent = v;
-      pill.className = 'pill ' + (v==='EXITOSO'?'ok':(v==='CANCELADA'?'bad':'pen'));
+  const params = {};
+  let tieneDatos = false;
+
+  for (const [key, elId] of Object.entries(MAP)) {
+    const v = qs.get(key);
+    if (v) {
+      tieneDatos = true;
+      params[key] = v;
+      const el = document.getElementById(elId);
+      if (el) el.textContent = v;
+      if (key === 'status') {
+        const pill = document.getElementById('vStatus');
+        if (pill) {
+          pill.textContent = v;
+          pill.className = 'pill ' + (v === 'EXITOSO' ? 'ok' : v === 'CANCELADA' ? 'bad' : 'pen');
+        }
+      }
     }
   }
-});
 
-document.getElementById('sinDatos').hidden = tieneDatos;
-document.getElementById('datos').hidden = !tieneDatos;
+  document.getElementById('sinDatos').hidden = tieneDatos;
+  document.getElementById('datos').hidden = !tieneDatos;
 
-if(tieneDatos){
-  const params = {};
-  keys.forEach(k=>{
-    const v = qs.get(k);
-    if(v) params[k] = v;
-  });
-  const signature = params.signature;
-  delete params.signature;
+  if (tieneDatos) {
+    const signature = params.signature;
+    delete params.signature;
 
-  document.getElementById('btnVerificar').onclick = async ()=>{
-    const secret = document.getElementById('cbSecret').value.trim();
-    if(!secret){ alert('Ingresa tu CALLBACK_SECRET'); return; }
-    const enc = new TextEncoder();
-    const key = await crypto.subtle.importKey('raw', enc.encode(secret), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
-    const ordered = Object.entries(params).sort(([a],[b])=>a.localeCompare(b))
-      .map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
-    const sig = await crypto.subtle.sign('HMAC', key, enc.encode(ordered));
-    const hex = Array.from(new Uint8Array(sig)).map(b=>b.toString(16).padStart(2,'0')).join('');
-    const res = document.getElementById('vFirmaResultado');
-    res.textContent = hex === signature ? 'Firma válida ✓' : 'Firma inválida ✗';
-    res.className = 'mut ' + (hex===signature?'ok':'bad');
-  };
-}
+    document.getElementById('btnVerificar').onclick = async () => {
+      const secret = document.getElementById('cbSecret').value.trim();
+      if (!secret) { alert('Ingresa tu CALLBACK_SECRET'); return; }
+      try {
+        const enc = new TextEncoder();
+        const key = await crypto.subtle.importKey('raw', enc.encode(secret), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+        const ordered = Object.entries(params).sort(([a],[b])=>a.localeCompare(b))
+          .map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
+        const sig = await crypto.subtle.sign('HMAC', key, enc.encode(ordered));
+        const hex = Array.from(new Uint8Array(sig)).map(b=>b.toString(16).padStart(2,'0')).join('');
+        const res = document.getElementById('vFirmaResultado');
+        res.textContent = hex === signature ? 'Firma válida ✓' : 'Firma inválida ✗';
+        res.className = 'mut ' + (hex===signature?'ok':'bad');
+      } catch (e) {
+        alert('Error verificando: ' + e.message);
+      }
+    };
+  }
+})();
 </script>
 </body>
 </html>
