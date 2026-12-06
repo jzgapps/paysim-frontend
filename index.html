@@ -259,39 +259,6 @@ $('#btnConsultar').onclick = async ()=>{
   }catch(e){ alert('Error: '+e.message); }
 };
 
-// --- actualizar callback de APIKey ---
-async function patchJSON(path, body, token){
-  const r = await fetch(apiBase()+path, {
-    method:'PATCH',
-    headers:{'Content-Type':'application/json', 'Authorization':'Bearer '+token},
-    body: JSON.stringify(body)
-  });
-  const txt = await r.text();
-  let data; try{ data = txt ? JSON.parse(txt) : {} }catch(e){ data = {error: txt} }
-  if(!r.ok) throw new Error(data.error || `Error ${r.status}`);
-  return data;
-}
-
-$('#btnActualizarCallback').onclick = async ()=>{
-  const token = $('#sessionToken').value.trim();
-  const id = $('#apikeyId').value.trim();
-  const callback = $('#callbackUrl').value.trim();
-  if(!token){ alert('Ingresa el token de sesión'); return; }
-  if(!id){ alert('Ingresa el ID de la APIKey'); return; }
-  if(!callback || !callback.startsWith('http')){ alert('URL de callback inválida'); return; }
-
-  try{
-    const d = await patchJSON('/v1/apikeys/'+encodeURIComponent(id), {callback_url: callback}, token);
-    const div = $('#cbActualizarResultado');
-    div.style.display = 'block';
-    div.innerHTML = `
-      <div class="kv"><b>ID:</b> ${d.id}</div>
-      <div class="kv"><b>Callback URL:</b> ${d.callback_url}</div>
-      <div class="kv"><b>Actualizado:</b> <span class="ok">✓ OK</span></div>
-    `;
-  }catch(e){ alert('Error: '+e.message); }
-}; 
-
 </script>
 </body>
 </html>
