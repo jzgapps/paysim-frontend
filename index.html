@@ -19,6 +19,7 @@
   input:focus,select:focus{border-color:var(--acc);outline:none}
   .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
   .full{grid-column:1/-1}
+  .row+.row{margin-top:14px}
   button{font:inherit;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;background:var(--acc);color:#fff;font-weight:600}
   button.secondary{background:#f1f5f9;color:var(--txt);border:1px solid var(--line)}
   button:disabled{opacity:.6;cursor:not-allowed}
@@ -54,10 +55,10 @@
   <div class="card">
     <h2>1. Configuración</h2>
     <div class="row">
-      <label>URL de la API</label>
-      <input id="apiBase" placeholder="http://localhost:3000" value="">
-      <label>X-API-Key</label>
-      <input id="apiKey" placeholder="psk_...">
+      <div><label>URL de la API</label>
+      <input id="apiBase" placeholder="http://localhost:3000" value=""></div>
+      <div><label>X-API-Key</label>
+      <input id="apiKey" placeholder="psk_..."></div>
     </div>
     <p class="muted">Consigue tu APIKey en la consola: <a href="#" id="lnkConsola" target="_blank">https://jzgapps.github.io/PaySim</a></p>
   </div>
@@ -65,40 +66,40 @@
   <div class="card">
     <h2>2. Datos del pago (payload)</h2>
     <div class="row">
-      <label>Monto (obligatorio)</label>
-      <input id="amount" type="number" value="100000" step="0.01">
-      <label>Moneda</label>
-      <select id="currency"><option>COP</option><option>USD</option><option>EUR</option></select>
+      <div><label>Monto (obligatorio)</label>
+      <input id="amount" type="number" value="100000" step="0.01"></div>
+      <div><label>Moneda</label>
+      <select id="currency"><option>COP</option><option>USD</option><option>EUR</option></select></div>
     </div>
     <div class="row">
-      <label>Tipo de documento</label>
-      <select id="docType"><option>CC</option><option>CE</option><option>NIT</option><option>PAS</option></select>
-      <label>Número de documento (usuario y clave del banco)</label>
-      <input id="docNumber" placeholder="1010101010">
+      <div><label>Tipo de documento</label>
+      <select id="docType"><option>CC</option><option>CE</option><option>NIT</option><option>PAS</option></select></div>
+      <div><label>Número de documento (usuario y clave del banco)</label>
+      <input id="docNumber" placeholder="1010101010"></div>
     </div>
     <div class="row">
-      <label>Nombre del pagador</label>
-      <input id="customerName" placeholder="María Pérez">
-      <label>Correo (llega el OTP)</label>
-      <input id="customerEmail" type="email" placeholder="maria@ejemplo.com">
+      <div><label>Nombre del pagador</label>
+      <input id="customerName" placeholder="María Pérez"></div>
+      <div><label>Correo (llega el OTP)</label>
+      <input id="customerEmail" type="email" placeholder="maria@ejemplo.com"></div>
     </div>
     <div class="row">
-      <label>Teléfono</label>
-      <input id="customerPhone" placeholder="3001234567">
-      <label>Dirección</label>
-      <input id="customerAddress" placeholder="Cra 7 # 12-34, Bogotá">
+      <div><label>Teléfono</label>
+      <input id="customerPhone" placeholder="3001234567"></div>
+      <div><label>Dirección</label>
+      <input id="customerAddress" placeholder="Cra 7 # 12-34, Bogotá"></div>
     </div>
     <div class="row">
-      <label>ID del comercio</label>
-      <input id="merchantId" placeholder="COM-001">
-      <label>Nombre del comercio</label>
-      <input id="merchantName" placeholder="Tienda Ejemplo S.A.S">
+      <div><label>ID del comercio</label>
+      <input id="merchantId" placeholder="COM-001"></div>
+      <div><label>Nombre del comercio</label>
+      <input id="merchantName" placeholder="Tienda Ejemplo S.A.S"></div>
     </div>
     <button id="btnCrear">Crear pago</button>
   </div>
 
   <div id="resultado" class="result">
-    <h2>4. Respuesta de la API</h2>
+    <h2>Respuesta de la API</h2>
     <div class="kv"><b>Referencia:</b> <span id="rRef"></span></div>
     <div class="kv"><b>Estado:</b> <span id="rStatus"></span></div>
     <div class="kv"><b>Monto COP:</b> <span id="rAmount"></span></div>
@@ -118,10 +119,10 @@
   <div class="card">
     <h2>4. Consultar estado de una transacción</h2>
     <div class="row">
-      <label>Referencia</label>
-      <input id="qRef" placeholder="K7QP2X9M4A">
-      <label>API-Key</label>
-      <input id="qKey">
+      <div><label>Referencia</label>
+      <input id="qRef" placeholder="K7QP2X9M4A"></div>
+      <div><label>API-Key</label>
+      <input id="qKey"></div>
     </div>
     <button id="btnConsultar">Consultar</button>
     <div id="qResultado" class="panel" style="display:none"></div>
@@ -133,6 +134,7 @@
 <script>
 const API_DEFAULT = 'http://localhost:3000';
 const $ = s => document.querySelector(s);
+['apiBase','apiKey'].forEach(id=>{ const el=$('#'+id); el.value=localStorage.getItem('paysim_'+id)||el.value; el.addEventListener('input',()=>localStorage.setItem('paysim_'+id,el.value.trim())); });
 
 function apiBase(){
   return $('#apiBase').value.trim() || API_DEFAULT;
