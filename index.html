@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaySim Frontend — Sitio de prueba de pago</title>
+<style>
+  :root{--bg:#f5f7fa;--card:#ffffff;--line:#e2e8f0;--txt:#1e293b;--mut:#64748b;--acc:#2563eb;--ok:#16a34a;--bad:#dc2626}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+  header{background:#0f172a;color:#fff;padding:16px 24px;display:flex;align-items:center;gap:12px}
+  .logo{font-weight:700;font-size:18px}.logo span{color:#60a5fa}
+  main{max-width:980px;margin:24px auto;padding:0 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  h2{font-size:17px;margin:0 0 14px;color:var(--txt)}
+  label{display:block;font-size:13px;color:var(--mut);margin-bottom:6px;font-weight:600}
+  input,select{width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--txt);font:inherit}
+  input:focus,select:focus{border-color:var(--acc);outline:none}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .full{grid-column:1/-1}
+  button{font:inherit;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;background:var(--acc);color:#fff;font-weight:600}
+  button.secondary{background:#f1f5f9;color:var(--txt);border:1px solid var(--line)}
+  button:disabled{opacity:.6;cursor:not-allowed}
+  .result{background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:14px;margin-top:12px;display:none}
+  .result.show{display:block}
+  .kv{margin:6px 0;font-size:13px}
+  .kv b{color:#0369a1}
+  a.btn{display:inline-block;margin-top:10px;text-decoration:none;background:var(--acc);color:#fff;padding:9px 16px;border-radius:8px;font-weight:600}
+  .muted{color:var(--mut);font-size:13px}
+  .panel{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px}
+  pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:auto;font-size:12px;max-height:260px}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#22d3ee}
+  .ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+  .warn{background:#fffbeb;border:1px solid #fde047;border-radius:8px;padding:10px;margin-top:10px;color:#854d0e;font-size:13px}
+  @media(max-width:640px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Pay<span>Sim</span> · Prueba de pago</div>
+  <span class="muted" style="margin-left:auto;font-size:13px">Simulador estilo PSE</span>
+</header>
+
+<main>
+  <div class="card">
+    <h2>1. Configuración</h2>
+    <div class="row">
+      <label>URL de la API</label>
+      <input id="apiBase" placeholder="http://localhost:3000" value="">
+      <label>X-API-Key</label>
+      <input id="apiKey" placeholder="psk_...">
+    </div>
+    <p class="muted">Consigue tu APIKey en la consola: <a href="#" id="lnkConsola" target="_blank">https://jzgapps.github.io/PaySim</a></p>
+  </div>
+
+  <div class="card">
+    <h2>2. Datos del pago (payload)</h2>
+    <div class="row">
+      <label>Monto (obligatorio)</label>
+      <input id="amount" type="number" value="100000" step="0.01">
+      <label>Moneda</label>
+      <select id="currency"><option>COP</option><option>USD</option><option>EUR</option></select>
+    </div>
+    <div class="row">
+      <label>Tipo de documento</label>
+      <select id="docType"><option>CC</option><option>CE</option><option>NIT</option><option>PAS</option></select>
+      <label>Número de documento (usuario y clave del banco)</label>
+      <input id="docNumber" placeholder="1010101010">
+    </div>
+    <div class="row">
+      <label>Nombre del pagador</label>
+      <input id="customerName" placeholder="María Pérez">
+      <label>Correo (llega el OTP)</label>
+      <input id="customerEmail" type="email" placeholder="maria@ejemplo.com">
+    </div>
+    <div class="row">
+      <label>Teléfono</label>
+      <input id="customerPhone" placeholder="3001234567">
+      <label>Dirección</label>
+      <input id="customerAddress" placeholder="Cra 7 # 12-34, Bogotá">
+    </div>
+    <div class="row">
+      <label>ID del comercio</label>
+      <input id="merchantId" placeholder="COM-001">
+      <label>Nombre del comercio</label>
+      <input id="merchantName" placeholder="Tienda Ejemplo S.A.S">
+    </div>
+    <button id="btnCrear">Crear pago</button>
+  </div>
+
+  <div id="resultado" class="result">
+    <h2>3. Respuesta de la API</h2>
+    <div class="kv"><b>Referencia:</b> <span id="rRef"></span></div>
+    <div class="kv"><b>Estado:</b> <span id="rStatus"></span></div>
+    <div class="kv"><b>Monto COP:</b> <span id="rAmount"></span></div>
+    <div class="kv"><b>TRM:</b> <span id="rTrm"></span></div>
+    <div class="kv"><b>URL de pago:</b> <a id="rUrl" target="_blank"></a></div>
+    <a id="btnAbrir" class="btn">Abrir flujo de pago en nueva pestaña</a>
+  </div>
+
+  <div class="card">
+    <h2>4. Simular callback del comercio</h2>
+    <p class="muted">Cuando el pagador termine, PaySim redirige a tu URL de callback con estos parámetros firmados. Pega aquí la URL completa que reciba tu comercio para verificarla:</p>
+    <input id="callbackUrl" placeholder="https://tucomercio.com/callback?reference=...&status=EXITOSO&signature=..." class="full">
+    <button id="btnVerificar">Verificar firma del callback</button>
+    <div id="cbResultado" class="panel" style="display:none"></div>
+  </div>
+
+  <div class="card">
+    <h2>5. Consultar estado de una transacción</h2>
+    <div class="row">
+      <label>Referencia</label>
+      <input id="qRef" placeholder="K7QP2X9M4A">
+      <label>API-Key</label>
+      <input id="qKey">
+    </div>
+    <button id="btnConsultar">Consultar</button>
+    <div id="qResultado" class="panel" style="display:none"></div>
+  </div>
+
+  <div class="warn"><strong>Recuerda:</strong> este sitio es solo de prueba. Configura tu propia URL de callback en la consola de APIKeys para recibir notificaciones reales de tu comercio.</div>
+</main>
+
+<script>
+const API_DEFAULT = 'http://localhost:3000';
+const $ = s => document.querySelector(s);
+
+function apiBase(){
+  return $('#apiBase').value.trim() || API_DEFAULT;
+}
+
+async function postJSON(path, body, key){
+  const r = await fetch(apiBase()+path, {
+    method:'POST',
+    headers:{'Content-Type':'application/json', 'X-API-Key': key||''},
+    body: JSON.stringify(body)
+  });
+  const txt = await r.text();
+  let data; try{ data = txt ? JSON.parse(txt) : {} }catch(e){ data = {error: txt} }
+  if(!r.ok) throw new Error(data.error || `Error ${r.status}`);
+  return data;
+}
+
+async function getJSON(path, key){
+  const r = await fetch(apiBase()+path, {
+    headers:{'X-API-Key': key||''}
+  });
+  const txt = await r.text();
+  let data; try{ data = txt ? JSON.parse(txt) : {} }catch(e){ data = {error: txt} }
+  if(!r.ok) throw new Error(data.error || `Error ${r.status}`);
+  return data;
+}
+
+function show(el){ el.classList.add('show'); }
+function hide(el){ el.classList.remove('show'); }
+
+// --- crear pago ---
+$('#btnCrear').onclick = async ()=>{
+  const key = $('#apiKey').value.trim();
+  if(!key){ alert('Ingresa tu X-API-Key'); return; }
+  const amount = parseFloat($('#amount').value);
+  if(!amount || amount<=0){ alert('Monto inválido'); return; }
+
+  const payload = {
+    amount,
+    currency: $('#currency').value,
+    customer: {
+      doc_type: $('#docType').value,
+      doc_number: $('#docNumber').value.trim(),
+      name: $('#customerName').value.trim(),
+      email: $('#customerEmail').value.trim(),
+      phone: $('#customerPhone').value.trim(),
+      address: $('#customerAddress').value.trim()
+    },
+    merchant: {
+      id: $('#merchantId').value.trim(),
+      name: $('#merchantName').value.trim()
+    }
+  };
+
+  try{
+    const d = await postJSON('/v1/payments', payload, key);
+    $('#rRef').textContent = d.reference;
+    $('#rStatus').textContent = d.status;
+    $('#rAmount').textContent = d.amount_cop + ' COP';
+    $('#rTrm').textContent = d.trm;
+    $('#rUrl').textContent = d.payment_url;
+    $('#rUrl').href = d.payment_url;
+    $('#btnAbrir').href = d.payment_url;
+    show($('#resultado'));
+  }catch(e){ alert('Error: '+e.message); }
+};
+
+// --- verificar callback ---
+async function hmacSHA256(message, secret){
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
+  return Array.from(new Uint8Array(sig)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+$('#btnVerificar').onclick = async ()=>{
+  const url = $('#callbackUrl').value.trim();
+  if(!url){ alert('Pega la URL del callback'); return; }
+  const u = new URL(url);
+  const params = new URLSearchParams(u.search);
+  const signature = params.get('signature');
+  if(!signature){ alert('La URL no trae parámetro signature'); return; }
+  params.delete('signature');
+
+  const ordered = [...params.entries()].sort(([a],[b])=>a.localeCompare(b))
+    .map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
+
+  const secret = prompt('Ingresa tu CALLBACK_SECRET (debe coincidir con el de la API):');
+  if(!secret) return;
+  const esperada = await hmacSHA256(ordered, secret);
+  const ok = esperada === signature;
+
+  const div = $('#cbResultado');
+  div.style.display = 'block';
+  div.innerHTML = `
+    <div class="kv"><b>Referencia:</b> ${params.get('reference')}</div>
+    <div class="kv"><b>Estado:</b> <span class="${params.get('status')==='EXITOSO'?'ok':params.get('status')==='CANCELADA'?'bad':''}">${params.get('status')}</span></div>
+    <div class="kv"><b>Monto COP:</b> ${params.get('amount_cop')}</div>
+    <div class="kv"><b>Banco:</b> ${params.get('bank')}</div>
+    <div class="kv"><b>Firma válida:</b> <span class="${ok?'ok':'bad'}">${ok ? 'SÍ ✓' : 'NO ✗'}</span></div>
+    <pre>${ordered}</pre>
+  `;
+};
+
+// --- consultar transacción ---
+$('#btnConsultar').onclick = async ()=>{
+  const key = $('#qKey').value.trim();
+  const ref = $('#qRef').value.trim();
+  if(!ref){ alert('Ingresa la referencia'); return; }
+  try{
+    const d = await getJSON('/v1/payments/'+encodeURIComponent(ref), key);
+    $('#qResultado').style.display = 'block';
+    $('#qResultado').innerHTML = `
+      <div class="kv"><b>Referencia:</b> ${d.reference}</div>
+      <div class="kv"><b>Estado:</b> <span class="${d.status==='EXITOSO'?'ok':d.status==='CANCELADA'?'bad':''}">${d.status}</span></div>
+      <div class="kv"><b>Monto COP:</b> ${d.amount_cop}</div>
+      <div class="kv"><b>Comercio:</b> ${d.merchant_name}</div>
+      <div class="kv"><b>Banco:</b> ${d.bank || '—'}</div>
+      <div class="kv"><b>Pagador:</b> ${d.customer_name} (${d.doc_number})</div>
+      <div class="kv"><b>Correo:</b> ${d.customer_email}</div>
+    `;
+  }catch(e){ alert('Error: '+e.message); }
+};
+</script>
+</body>
+</html>
